@@ -29,32 +29,33 @@ npm i (--save-prod|--save-dev) @nrfcloud/problem-detail
 
 ## Usage
 
+### Validating JSON with `validateJSON`
+
+`validateJSON` takes a JSON object and a validation function that returns either
+`{ value }` or `{ errors }` (a list of TypeBox `ValueError`s). It returns a
+`MaybeResult`: either the validated value, or a `ProblemDetailError` (status
+500) describing the validation errors.
+
 ```typescript
-import { formatTypeBoxErrors } from "@nrfcloud/validate-with-typebox";
-import { HttpStatusCode, ProblemDetailError } from "@nrfcloud/problem-detail";
-import type { ValueError } from "@sinclair/typebox/errors";
-import type { MaybeResult } from "../domain/MaybeResult.ts";
+import { validateJSON } from "@nrfcloud/problem-detail";
+import { Type, type Static } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
 
-export const validateJSON = <T>(
-  json: Record<string, unknown>,
-  validatejson: (json: Record<string, any>) =>
-    | { value: T }
-    | {
-        errors: ValueError[];
-      },
-): MaybeResult<T> => {
-  const maybeValid = validatejson(json);
-  if ("errors" in maybeValid)
-    return {
-      error: new ProblemDetailError({
-        title: "Invalid JSON response",
-        status: HttpStatusCode.INTERNAL_SERVER_ERROR,
-        detail: `Response validation failed: ${formatTypeBoxErrors(maybeValid.errors)}!`,
-      }),
-    };
+const Device = Type.Object({ id: Type.String(), name: Type.String() });
 
-  return { result: maybeValid.value };
-};
+const maybeDevice = validateJSON({ id: "123" }, (json) =>
+  Value.Check(Device, json)
+    ? { value: json as Static<typeof Device> }
+    : { errors: [...Value.Errors(Device, json)] },
+);
+
+if ("error" in maybeDevice) {
+  console.error(maybeDevice.error.problem.detail);
+  // Response validation failed: ...!
+  return;
+}
+
+console.log(maybeDevice.result.name);
 ```
 
 ### Fetching JSON with `getJSON`
