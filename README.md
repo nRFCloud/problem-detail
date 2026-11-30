@@ -57,6 +57,29 @@ export const validateJSON = <T>(
 };
 ```
 
+### Fetching JSON with `getJSON`
+
+`getJSON` takes a fetch `Response` and returns a `MaybeResult`: either the
+parsed JSON object, or a `ProblemDetailError` if the content type does not
+match, the body is empty, or the body is not a JSON object.
+
+```typescript
+import { getJSON } from "@nrfcloud/problem-detail";
+
+const res = await fetch("https://api.example.com/devices/123");
+const maybeJSON = await getJSON(res);
+
+if ("error" in maybeJSON) {
+  console.error(maybeJSON.error.problem.title);
+  return;
+}
+
+console.log(maybeJSON.result);
+```
+
+To expect a different content type, pass it as the second argument, for example
+`getJSON(res, "application/problem+json")`.
+
 ## TypeScript 6 and 7
 
 This repo
