@@ -36,7 +36,7 @@
   "devDependencies": {
     "@bifravst/prettier-config": "2.0.8",
     "@swc/core": "1.16.30",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.0.2",
     "prettier": "3.10.2",
     "typescript": "npm:@typescript/typescript6@6.0.2"
